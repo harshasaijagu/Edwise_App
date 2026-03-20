@@ -1,0 +1,136 @@
+@EdWiseApiHost = http://localhost:5207
+@studentEmail = student1@edwise.com
+@studentPassword = Pass@123
+@adminEmail = admin@edwise.com
+@adminPassword = Admin@123
+@studentToken = paste_student_jwt_here
+@adminToken = paste_admin_jwt_here
+@courseId = 1
+@offeringId = 1
+
+### Health Check
+GET {{EdWiseApiHost}}/swagger/index.html
+
+### Register Student
+POST {{EdWiseApiHost}}/api/auth/register
+Content-Type: application/json
+
+{
+  "email": "{{studentEmail}}",
+  "password": "{{studentPassword}}"
+}
+
+### Login Student
+POST {{EdWiseApiHost}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "{{studentEmail}}",
+  "password": "{{studentPassword}}"
+}
+
+### Login Admin
+POST {{EdWiseApiHost}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "{{adminEmail}}",
+  "password": "{{adminPassword}}"
+}
+
+### Current User (Student/Admin Token)
+GET {{EdWiseApiHost}}/api/auth/me
+Authorization: Bearer {{studentToken}}
+
+### Get Course Catalog (Public)
+GET {{EdWiseApiHost}}/api/courses
+Accept: application/json
+
+### Get Course By Id (Public)
+GET {{EdWiseApiHost}}/api/courses/{{courseId}}
+Accept: application/json
+
+### Create Course (Admin Only)
+POST {{EdWiseApiHost}}/api/courses
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "title": "ASP.NET Core Basics",
+  "description": "Introduction to building APIs with ASP.NET Core."
+}
+
+### Update Course (Admin Only)
+PUT {{EdWiseApiHost}}/api/courses/{{courseId}}
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "title": "ASP.NET Core Basics - Updated",
+  "description": "Updated course description."
+}
+
+### Delete Course (Admin Only)
+DELETE {{EdWiseApiHost}}/api/courses/{{courseId}}
+Authorization: Bearer {{adminToken}}
+
+### Create Course Offering (Admin Only)
+POST {{EdWiseApiHost}}/api/courses/{{courseId}}/offerings
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "term": "Fall",
+  "year": 2026,
+  "capacity": 60,
+  "startsOn": "2026-09-01T00:00:00Z",
+  "endsOn": "2026-12-15T00:00:00Z",
+  "isEnrollmentOpen": true
+}
+
+### Update Course Offering (Admin Only)
+PUT {{EdWiseApiHost}}/api/courses/{{courseId}}/offerings/{{offeringId}}
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "term": "Fall",
+  "year": 2026,
+  "capacity": 50,
+  "startsOn": "2026-09-01T00:00:00Z",
+  "endsOn": "2026-12-20T00:00:00Z",
+  "isEnrollmentOpen": true
+}
+
+### Delete Course Offering (Admin Only)
+DELETE {{EdWiseApiHost}}/api/courses/{{courseId}}/offerings/{{offeringId}}
+Authorization: Bearer {{adminToken}}
+
+### Get Course Enrollments by Offering (Admin Only)
+GET {{EdWiseApiHost}}/api/courses/{{courseId}}/enrollments?courseOfferingId={{offeringId}}&status=active
+Authorization: Bearer {{adminToken}}
+
+### Enroll in Course Offering (Student Only)
+POST {{EdWiseApiHost}}/api/enrollments
+Authorization: Bearer {{studentToken}}
+Content-Type: application/json
+
+{
+  "courseOfferingId": {{offeringId}}
+}
+
+### My Courses - Active (Student Only)
+GET {{EdWiseApiHost}}/api/enrollments/my-courses?status=active
+Authorization: Bearer {{studentToken}}
+
+### My Courses - Completed (Student Only)
+GET {{EdWiseApiHost}}/api/enrollments/my-courses?status=completed
+Authorization: Bearer {{studentToken}}
+
+### My Courses - All (Student Only)
+GET {{EdWiseApiHost}}/api/enrollments/my-courses?status=all
+Authorization: Bearer {{studentToken}}
+
+### Unenroll from Offering (Student Only)
+DELETE {{EdWiseApiHost}}/api/enrollments/{{offeringId}}
+Authorization: Bearer {{studentToken}}
